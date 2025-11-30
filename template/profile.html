@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %} Profile {% endblock %}
+
+{% block content %}
+<style>
+  .profile-card {
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    background: linear-gradient(145deg, #ffffff, #f3f6ff);
+  }
+  .profile-title {
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .section-heading {
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: 600;
+    border-left: 4px solid #0d6efd;
+    padding-left: 8px;
+    color: #0d6efd;
+  }
+  label {
+    font-weight: 500;
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card p-4 profile-card">
+      <h4 class="profile-title mb-3"><i class="bi bi-person-circle"></i> Profile</h4>
+
+      <form method="post" action="{% url 'index:profile_update' %}">
+        {% csrf_token %}
+
+        <div class="row g-3">
+          
+          <!-- USER INFO -->
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            <input class="form-control" name="first_name" value="{{ user.first_name }}" required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            <input class="form-control" name="last_name" value="{{ user.last_name }}" required>
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" name="email" value="{{ user.email }}" required>
+          </div>
+
+          <!-- DOCTOR DETAILS -->
+          {% if doctor %}
+          <div class="col-12 section-heading">Doctor Details</div>
+
+          <div class="col-md-6">
+            <label class="form-label">Specialization</label>
+            <input class="form-control" name="specialization" value="{{ doctor.specialization }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Department</label>
+            <input class="form-control" name="department" value="{{ doctor.department }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Clinic Address</label>
+            <input class="form-control" name="clinic_address" value="{{ doctor.clinic_address }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Fees</label>
+            <input class="form-control" name="fees" value="{{ doctor.fees }}">
+          </div>
+          {% endif %}
+
+          <!-- PATIENT DETAILS -->
+          {% if patient %}
+          <div class="col-12 section-heading">Patient Details</div>
+
+          <div class="col-md-4">
+            <label class="form-label">Age</label>
+            <input class="form-control" name="age" value="{{ patient.age }}">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Blood Group</label>
+            <input class="form-control" name="blood_group" value="{{ patient.blood_group }}">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Medical History</label>
+            <textarea class="form-control" name="medical_history" rows="3">{{ patient.medical_history }}</textarea>
+          </div>
+          {% endif %}
+
+          <div class="col-12 mt-3">
+            <button class="btn btn-primary w-100 py-2" style="border-radius: 8px; font-weight: 600;">
+              <i class="bi bi-save"></i> Save Profile
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

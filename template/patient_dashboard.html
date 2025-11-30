@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5>Your Appointments</h5>
+        <a href="{% url 'index:search_doctor' %}" class="btn btn-outline-primary btn-sm">Find Doctor</a>
+      </div>
+    </div>
+
+    {% for ap in my_appointments %}
+      <div class="card mb-3 p-3">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h6>Dr. {{ ap.slot.doctor.get_full_name|default:ap.slot.doctor.username }}</h6>
+            <div class="small-muted">Date: {{ ap.slot.date }} | {{ ap.slot.start_time }} - {{ ap.slot.end_time }}</div>
+            <div class="mt-2"><strong>Status:</strong> <span class="badge bg-info text-dark">{{ ap.status }}</span></div>
+          </div>
+
+          <div class="text-end">
+            {% if ap.status == 'approved' %}
+              <a class="btn btn-success btn-sm mb-1" href="{% url 'index:go_to_call' ap.id %}">Join Video</a>
+            {% endif %}
+            {% if ap.status == 'completed' and ap.prescription %}
+              <a class="btn btn-outline-secondary btn-sm" href="#">View Prescription</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card p-3">No appointments yet. <a href="{% url 'index:search_doctor' %}">Find a doctor</a>.</div>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3 mb-3">
+      <h6>Quick search</h6>
+      <form method="get" action="{% url 'index:patient_dashboard' %}">
+        <input name="query" placeholder="Doctor name or specialization" class="form-control mb-2" value="{{ query|default:'' }}">
+        <button class="btn btn-primary w-100">Search</button>
+      </form>
+    </div>
+
+    <div class="card p-3">
+      <h6>Available slots</h6>
+      {% for slot in slots %}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <strong>Dr. {{ slot.doctor.get_full_name|default:slot.doctor.username }}</strong>
+            <div class="small-muted">{{ slot.date }} • {{ slot.start_time }} - {{ slot.end_time }}</div>
+          </div>
+          <div>
+            {% if slot.is_available %}
+              <a href="{% url 'index:book_slot' slot.id %}" class="btn btn-sm btn-success">Book</a>
+            {% else %}
+              <button class="btn btn-sm btn-secondary" disabled>Full</button>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div>No upcoming slots.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Consult: {{ room_name }}{% endblock %}
+
+{% block head %}
+<style>
+  .video-wrap { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  video { width: 48%; max-width:520px; border-radius:8px; background:#000; }
+  @media(max-width:768px){ video{ width:100%; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="text-center mb-3">
+  <h4>Consultation Room</h4>
+  <div class="small-muted">Room: <strong>{{ room_name }}</strong></div>
+  <div class="mt-2">Patient: <strong>{{ appointment.patient.get_full_name|default:appointment.patient.username }}</strong>  • Doctor: <strong>{{ appointment.slot.doctor.get_full_name|default:appointment.slot.doctor.username }}</strong></div>
+</div>
+
+<div class="card p-3">
+  <div class="video-wrap">
+    <video id="localVideo" autoplay muted playsinline></video>
+    <video id="remoteVideo" autoplay playsinline></video>
+  </div>
+
+  <div class="d-flex justify-content-center gap-2 mt-3">
+    <button id="startBtn" class="btn btn-success">Start / Reconnect</button>
+    <button id="hangBtn" class="btn btn-danger">Hang Up</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const roomName = "{{ room_name }}";
+const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+const wsUrl = wsProtocol + "://" + window.location.host + "/ws/consult/" + roomName + "/";
+
+const pcConfig = { iceServers: [{ urls: ["stun:stun.l.google.com:19302"] }] };
+let pc = null;
+let ws = null;
+let localStream = null;
+
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+const startBtn = document.getElementById("startBtn");
+const hangBtn = document.getElementById("hangBtn");
+
+// ---------------- WebCam ----------------
+async function openWebCam() {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    localVideo.srcObject = localStream;
+}
+
+// ---------------- WebSocket ----------------
+function openWebSocket() {
+    ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => console.log("WebSocket connected");
+
+    ws.onmessage = async (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (!msg.kind) return;
+
+        if (!pc) await ensurePC();
+
+        if (msg.kind === "offer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(msg.data));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            ws.send(JSON.stringify({ kind: "answer", data: answer }));
+        } else if (msg.kind === "answer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(msg.data));
+        } else if (msg.kind === "candidate") {
+            try { await pc.addIceCandidate(msg.data); } 
+            catch(e){ console.warn("ICE candidate error:", e); }
+        }
+    };
+
+    ws.onclose = () => console.log("WebSocket closed");
+}
+
+// ---------------- PeerConnection ----------------
+async function ensurePC() {
+    if (pc) return;
+    pc = new RTCPeerConnection(pcConfig);
+
+    if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+    pc.ontrack = (evt) => {
+        remoteVideo.srcObject = evt.streams[0];
+    };
+
+    pc.onicecandidate = (evt) => {
+        if (evt.candidate && ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ kind: "candidate", data: evt.candidate }));
+        }
+    };
+
+    pc.onconnectionstatechange = () => console.log("PeerConnection state:", pc.connectionState);
+}
+
+// ---------------- Start Call ----------------
+async function startCall(asOffer = true) {
+    try {
+        await openWebCam();
+        openWebSocket();
+        await ensurePC();
+
+        if (asOffer) {
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            ws.send(JSON.stringify({ kind: "offer", data: offer }));
+        }
+    } catch (e) {
+        console.error(e);
+        alert("Could not start call: " + e.message);
+    }
+}
+
+// ---------------- Hang Up ----------------
+function hangUp() {
+    if (pc) pc.close();
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    if (ws) ws.close();
+
+    pc = null;
+    localStream = null;
+    ws = null;
+
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+}
+
+// ---------------- Event Listeners ----------------
+startBtn.onclick = () => startCall(true);
+hangBtn.onclick = () => hangUp();
+</script>
+{% endblock %}

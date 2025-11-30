@@ -1,0 +1,666 @@
+{% comment %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}CareClinic{% endblock %}</title>
+{% load static %}
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- <link href='{% static "style.css" %}'rel="stylesheet"> -->
+
+  <style>
+    /* ------------------- MODERN & VIBRANT THEME COLORS ------------------- */
+    :root{
+      --brand:#0066ff;
+      --brand-dark:#003d99;
+      --accent-start:#00eaff;
+      --accent-end:#0077ff;
+      --bg1:#e3f6ff;
+      --bg2:#ffffff;
+      --glass-bg: rgba(255,255,255,0.15);
+      --glass-border: rgba(255,255,255,0.25);
+    }
+
+    /* ------------------- BODY GRADIENT BACKGROUND ------------------- */
+    body {
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      animation: bgMove 12s infinite alternate ease-in-out;
+      background-attachment: fixed;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    /* ------------------- NAVBAR ------------------- */
+    .navbar {
+      background: linear-gradient(90deg, var(--brand), var(--brand-dark));
+      box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+    }
+
+    .navbar .nav-link, 
+    .navbar .navbar-brand {
+      color: #fff !important;
+      font-weight:600;
+      transition: 0.2s ease-in-out;
+    }
+
+    .navbar .nav-link:hover {
+      color: #ffeb3b !important;
+      transform: translateY(-2px);
+    }
+
+    .clinic-badge {
+      background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+      color:#002b44; 
+      padding:7px 12px; 
+      border-radius:10px; 
+      font-weight:700; 
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    /* ------------------- CARDS ------------------- */
+    .card {
+      border-radius:16px;
+      backdrop-filter: blur(10px);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+      transition: 0.25s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 35px rgba(0,0,0,0.20);
+    }
+
+    /* ------------------- BUTTONS ------------------- */
+    .btn-pill {
+      border-radius:50px;
+      padding-left:20px;
+      padding-right:20px;
+      font-weight:600;
+      transition: 0.25s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg,var(--accent-start),var(--accent-end));
+      border: none;
+      color:#003249;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 12px var(--accent-start);
+      transform: scale(1.03);
+    }
+
+    .btn-light:hover {
+      transform: scale(1.05);
+    }
+
+    /* ------------------- BANNER ------------------- */
+    .banner-section {
+    background: linear-gradient(
+                    rgba(0, 123, 255, 0.45), 
+                    rgba(0, 200, 255, 0.45)
+                ),
+                url("{% static 'banner.jpg' %}") no-repeat center center;
+    background-size: cover;
+      color: #fff;
+      position: relative;
+      text-align: center;
+      padding: 4rem 1rem;
+    }
+
+    .banner-section h1 {
+      font-size: 2.5rem;
+    }
+
+    .banner-section p {
+      font-size: 1.2rem;
+    }
+
+    @media (max-width: 768px) {
+      .banner-section h1 {
+        font-size: 2rem;
+      }
+      .banner-section p {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .banner-section h1 {
+        font-size: 1.7rem;
+      }
+      .banner-section p {
+        font-size: 0.95rem;
+      }
+    }
+
+    /* ------------------- FOOTER ------------------- */
+    footer {
+      padding:35px 0;
+      text-align:center;
+      color:#375b73;
+      background: linear-gradient(90deg, #00eaff, #0077ff);
+    }
+
+    .small-muted { 
+      font-size:0.9rem;
+      color:#fff;
+      opacity:0.85;
+    }
+
+  </style>
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'index:index' %}">
+      <span class="clinic-badge">LIVEDOC</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item"
+        {% if user.is_authenticated %}><a class="nav-link" href="{% url 'index:search_doctor' %}">Find Doctor</a></li>
+           {% if user.doctor_profile %}
+        <!-- Show ONLY for Doctors -->
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'index:doctor_dashboard' %}">Dashboard</a>
+        </li>
+
+    {% elif user.patient_profile %}
+        <!-- Show ONLY for Patients -->
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'index:patient_dashboard' %}">Dashboard</a>
+        </li>
+    {% endif %}
+          <li class="nav-item dropdown ms-2">
+            <a class="nav-link dropdown-toggle" href="#" id="usr" role="button" data-bs-toggle="dropdown">
+              {{ user.first_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'index:profile' %}">Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'index:logout' %}">Logout</a></li>
+            </ul>
+          </li>
+      {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:login' %}">Login</a></li>
+          <li class="nav-item ms-2"><a class="btn btn-light btn-pill" href="{% url 'index:register' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- BANNER -->
+<section class="banner-section">
+  <div class="container">
+    <h1 class="fw-bold mb-3" style="color: #ffd700;">Welcome to LIVEDOC</h1>
+    <p class="lead mb-4" style="color: #ffeb3b;">Your Health, Our Priority. Book Appointments Instantly!</p>
+    <a href="{% url 'index:search_doctor' %}" class="btn btn-lg btn-pill shadow-lg" style="background: linear-gradient(90deg,#ff512f,#dd2476); border:none;">
+      Find Your Doctor
+    </a>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="py-5">
+  <div class="container">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ m }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <small class="small-muted">© {{ now|date:"Y" }} LIVEDOC — A Professional Healthcare System</small>
+  </div>
+</footer>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+
+{% endcomment %}
+
+{% comment %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}CareClinic{% endblock %}</title>
+  {% load static %}
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Poppins Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --brand:#0065ff;
+      --brand-dark:#0041a8;
+      --text-dark:#1b2a41;
+      --gradient: linear-gradient(90deg, #0065ff, #0094ff);
+      --pill-bg: #ffffff;
+      --shadow-light: rgba(0,0,0,0.07);
+    }
+
+    body {
+      background: #f8fbff;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 15px var(--shadow-light);
+      transition: 0.3s;
+    }
+    .navbar .navbar-brand {
+      font-weight: 700;
+      color: var(--brand-dark) !important;
+    }
+    .clinic-badge {
+      background: var(--gradient);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      color:white;
+    }
+    .nav-link {
+      font-weight: 500;
+      color: var(--brand-dark) !important;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+    .nav-link:hover {
+      background: var(--gradient);
+      color: #fff !important;
+      box-shadow: 0 3px 10px rgba(0,123,255,0.3);
+    }
+    
+    .btn-pill {
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--gradient);
+      border: none;
+    }
+
+    /* FULL HERO BANNER (CLEAN IMAGE) */
+    .banner-section {
+      background: url("{% static 'banner.jpg' %}") center/cover no-repeat;
+      height: 350px;
+      display:flex;
+      align-items:center;
+      text-align:center;
+      color:#fff;
+      position:relative;
+    }
+    .banner-section .banner-text {
+      width:100%;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    /* MAIN CONTENT */
+    main {
+      margin-top: -60px;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 35px 0;
+      text-align:center;
+      color:#003b66;
+      background:#dff4ff;
+      border-top: 1px solid rgba(0,0,0,0.1);
+      font-weight: 500;
+    }
+  </style>
+  
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'index:index' %}">
+      <span class="clinic-badge">LIVEDOC</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto align-items-center">
+        
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'index:search_doctor' %}">Find Doctor</a></li>
+
+        {% if user.doctor_profile %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'index:doctor_dashboard' %}">Dashboard</a></li>
+        {% elif user.patient_profile %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'index:patient_dashboard' %}">Dashboard</a></li>
+        {% endif %}
+
+        <li class="nav-item dropdown ms-2">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            {{ user.first_name|default:user.username }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'index:profile' %}">Profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'index:logout' %}">Logout</a></li>
+          </ul>
+        </li>
+
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'index:login' %}">Login</a></li>
+        <li class="nav-item ms-2"><a class="btn btn-primary btn-pill" href="{% url 'index:register' %}">Register</a></li>
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO BANNER -->
+<section class="banner-section">
+  <div class="banner-text">
+    <h1 class="fw-bold">Welcome to LIVEDOC</h1>
+    <p class="lead">Your Health, Our Priority — Book Instantly!</p>
+    <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill btn-lg mt-2">
+      Find Your Doctor
+    </a>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="container pb-5">
+  {% if messages %}
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show mt-4">
+        {{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer>
+  © {{ now|date:"Y" }} LIVEDOC — A Professional Healthcare System
+</footer>
+
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
+{% endcomment %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}LIVEDOC{% endblock %}</title>
+
+  {% load static %}
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <!-- Poppins Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand:#0072ff;
+      --brand2:#00d4ff;
+      --text-dark:#11263c;
+      --bg-light:#eef8ff;
+      --gradient: linear-gradient(90deg, var(--brand), var(--brand2));
+    }
+
+    body {
+      background: var(--bg-light);
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--gradient) !important;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+    }
+    .navbar .nav-link {
+      font-weight: 500;
+      color: #fff !important;
+      margin-left: 6px;
+      transition: 0.3s;
+    }
+    .navbar .nav-link:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+
+    .clinic-badge {
+      background: white;
+      color: var(--brand);
+      border-radius: 18px;
+      padding: 8px 15px;
+      font-weight:700;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    /* HERO — Visible Text */
+    .banner-section {
+      background: url("{% static 'banner.jpg' %}") center/cover no-repeat;
+      height: 380px;
+      display:flex;
+      align-items:center;
+      position:relative;
+      color:white;
+      text-align:center;
+    }
+    .banner-overlay {
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,50,100,0.48);
+    }
+    .banner-text {
+      position:relative;
+      width:100%;
+      z-index:2;
+      text-shadow:0 2px 10px #000;
+    }
+
+    .btn-pill {
+      border-radius: 30px;
+      padding: 10px 25px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--gradient);
+      border:none;
+      box-shadow:0 3px 10px rgba(0,150,255,0.4);
+    }
+
+    /* MAIN CONTENT AREA */
+    main {
+      margin-top:-60px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--gradient);
+      color: white;
+      padding: 35px 0;
+      font-weight: 500;
+      margin-top: 60px;
+    }
+    .footer-icons i {
+      font-size: 22px;
+      margin: 0 8px;
+      padding: 8px;
+      background: rgba(255,255,255,0.15);
+      border-radius:50%;
+      transition:0.3s;
+      cursor:pointer;
+    }
+    .footer-icons i:hover {
+      background:white;
+      color:var(--brand);
+    }
+    /* Footer Heading Style Add Here */
+.footer-heading {
+  text-align: center;
+  color: #ffffff; /* Normal Color */
+  font-size: 22px;
+  margin-top: 15px;
+  transition: 0.3s ease-in-out;
+  cursor: pointer;
+}
+.footer-heading:hover {
+  color: #000000; /* Hover pe White se Dark ya aap white bhi rakh sakte */
+}
+  </style>
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top navbar-dark">
+  <div class="container">
+
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold" href="{% url 'index:index' %}">
+      <span class="clinic-badge">LIVEDOC</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'index:search_doctor' %}"><i class="bi bi-search"></i> Find Doctor</a>
+          </li>
+
+          {% if user.doctor_profile %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:doctor_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+          {% elif user.patient_profile %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:patient_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+          {% endif %}
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle fw-bold text-white" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><a class="dropdown-item" href="{% url 'index:profile' %}"><i class="bi bi-person-lines-fill"></i> Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'index:logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+          </li>
+
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:login' %}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+          <li class="nav-item ms-2"><a class="btn btn-light btn-pill" href="{% url 'index:register' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="banner-section">
+  <div class="banner-overlay"></div>
+  <div class="banner-text">
+    <h1 class="fw-bold display-5">Your Health, Our Priority</h1>
+    <p class="lead mb-3">Experience Smart Digital Healthcare with LIVEDOC</p>
+    <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill btn-lg">
+      Find Your Doctor
+    </a>
+  </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="container pb-5">
+  {% if messages %}
+    {% for m in messages %}
+      <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show mt-4">
+        {{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-icons mb-2">
+    <i class="bi bi-facebook"></i>
+    <i class="bi bi-instagram"></i>
+    <i class="bi bi-twitter"></i>
+    <i class="bi bi-linkedin"></i>
+  </div>
+  <h1 class="footer-heading">Real-Time Care, Real-Time Trust.</h1>
+  <!-- © {{ now|date:"Y" }} LIVEDOC — Empowering Digital Healthcare -->
+</footer>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+
+

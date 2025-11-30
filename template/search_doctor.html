@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Find Doctor{% endblock %}
+
+{% block content %}
+<div class="card p-4 mb-3">
+  <form method="get" class="row g-2">
+    <div class="col-md-6">
+      <input name="query" value="{{ query|default:'' }}" placeholder="Name or specialization" class="form-control" />
+    </div>
+    <div class="col-md-4">
+      <input name="department" value="{{ department|default:'' }}" placeholder="Department (e.g. General Physician)" class="form-control" />
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Search</button>
+    </div>
+  </form>
+</div>
+
+<div class="row">
+  {% for doc in doctors %}
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <h5 class="mb-1">Dr. {{ doc.user.get_full_name|default:doc.user.username }}</h5>
+      <div class="small-muted mb-2">{{ doc.specialization }} • {{ doc.department }}</div>
+      <p class="mb-2"><strong>Fees:</strong> ₹{{ doc.fees }}</p>
+
+      {% if doc.upcoming_slots %}
+        <p><strong>Available Slots:</strong></p>
+        <ul class="list-unstyled">
+          {% for slot in doc.upcoming_slots %}
+            <li>
+              {{ slot.date }} | {{ slot.start_time }} - {{ slot.end_time }}
+              <a href="{% url 'index:book_slot' slot.id %}" class="btn btn-success btn-sm">Book</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted">No slots available</p>
+      {% endif %}
+
+    </div>
+  </div>
+  {% empty %}
+    <div class="col-12"><p>No doctors found.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

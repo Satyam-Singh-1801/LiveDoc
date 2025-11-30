@@ -21,12 +21,7 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("register/", views.register, name="register"),
     path("login/", views.login_view, name="login"),
-    path("logout/", views.logout_view, name="logout"),
-
-
-    path("doctor/dashboard/", views.doctor_dashboard, name="doctor_dashboard"),
-    path("patient/dashboard/", views.patient_dashboard, name="patient_dashboard"),
-
+    
   
     path("slot/create/", views.create_slot, name="create_slot"),
 

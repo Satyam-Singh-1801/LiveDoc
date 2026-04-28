@@ -3,28 +3,123 @@
 
 {% block head %}
 <style>
-  .video-wrap { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-  video { width: 48%; max-width:520px; border-radius:8px; background:#000; }
-  @media(max-width:768px){ video{ width:100%; } }
+  .video-container {
+    position: relative;
+    background: #0f172a;
+    border-radius: 24px;
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    height: 100%;
+  }
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    background: #1e293b;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .local-video-small {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 200px !important;
+    height: 150px !important;
+    z-index: 10;
+    border: 2px solid var(--brand);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+  }
+  @media(max-width:768px){
+    .video-grid { grid-template-columns: 1fr; }
+    .local-video-small { width: 120px !important; height: 90px !important; bottom: 10px; right: 10px; }
+  }
+  .controls-overlay {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 20;
+    padding: 10px 25px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 50px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .status-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 20;
+    padding: 6px 15px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="text-center mb-3">
-  <h4>Consultation Room</h4>
-  <div class="small-muted">Room: <strong>{{ room_name }}</strong></div>
-  <div class="mt-2">Patient: <strong>{{ appointment.patient.get_full_name|default:appointment.patient.username }}</strong>  • Doctor: <strong>{{ appointment.slot.doctor.get_full_name|default:appointment.slot.doctor.username }}</strong></div>
-</div>
-
-<div class="card p-3">
-  <div class="video-wrap">
-    <video id="localVideo" autoplay muted playsinline></video>
-    <video id="remoteVideo" autoplay playsinline></video>
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <h3 class="fw-bold mb-1">Live Consultation</h3>
+    <p class="text-muted small">Meeting ID: <span class="badge bg-light text-dark border">{{ room_name }}</span></p>
   </div>
 
-  <div class="d-flex justify-content-center gap-2 mt-3">
-    <button id="startBtn" class="btn btn-success">Start / Reconnect</button>
-    <button id="hangBtn" class="btn btn-danger">Hang Up</button>
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="video-container">
+        <div id="connStatus" class="status-badge bg-secondary text-white">Disconnected</div>
+        
+        <div class="video-grid" id="videoGrid">
+          <video id="remoteVideo" autoplay playsinline class="w-100 h-100"></video>
+          <video id="localVideo" autoplay muted playsinline class="local-video-small"></video>
+        </div>
+
+        <div class="controls-overlay">
+          <button id="startBtn" class="btn btn-primary btn-pill">
+            <i class="bi bi-camera-video-fill me-2"></i> Join Call
+          </button>
+          <button id="hangBtn" class="btn btn-danger btn-pill d-none">
+            <i class="bi bi-telephone-x-fill me-2"></i> Leave
+          </button>
+          <button id="toggleMic" class="btn btn-outline-light btn-sm rounded-circle d-none" style="width:40px; height:40px;">
+            <i class="bi bi-mic-fill"></i>
+          </button>
+          <button id="toggleCam" class="btn btn-outline-light btn-sm rounded-circle d-none" style="width:40px; height:40px;">
+            <i class="bi bi-camera-video-fill"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="card mt-4 p-3 border-0 shadow-sm">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center">
+            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px; height:48px;">
+              <i class="bi bi-person-pulse fs-4"></i>
+            </div>
+            <div>
+              <h6 class="mb-0 fw-bold">{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h6>
+              <span class="text-muted small">Patient Profile</span>
+            </div>
+          </div>
+          <div class="text-end">
+            <h6 class="mb-0 fw-bold">Dr. {{ appointment.slot.doctor.get_full_name|default:appointment.slot.doctor.username }}</h6>
+            <span class="text-muted small">{{ appointment.slot.doctor.doctor_profile.specialization|default:"General Physician" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}
@@ -35,59 +130,131 @@ const roomName = "{{ room_name }}";
 const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
 const wsUrl = wsProtocol + "://" + window.location.host + "/ws/consult/" + roomName + "/";
 
-const pcConfig = { iceServers: [{ urls: ["stun:stun.l.google.com:19302"] }] };
+// Deterministic role for signaling
+const isDoctor = {% if user.id == appointment.doctor.id %}true{% else %}false{% endif %};
+
+const pcConfig = { 
+    iceServers: [
+        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+        { urls: ["stun:stun2.l.google.com:19302", "stun:stun3.l.google.com:19302"] }
+    ] 
+};
+
 let pc = null;
 let ws = null;
 let localStream = null;
+let isReady = false; // We have camera and are in the room
+let remoteReady = false; // Peer has camera and is in the room
+let candidateQueue = [];
 
 const localVideo = document.getElementById("localVideo");
 const remoteVideo = document.getElementById("remoteVideo");
 const startBtn = document.getElementById("startBtn");
 const hangBtn = document.getElementById("hangBtn");
+const connStatus = document.getElementById("connStatus");
+const toggleMic = document.getElementById("toggleMic");
+const toggleCam = document.getElementById("toggleCam");
 
-// ---------------- WebCam ----------------
-async function openWebCam() {
-    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-    localVideo.srcObject = localStream;
+function updateStatus(text, bgClass) {
+    connStatus.textContent = text;
+    connStatus.className = `status-badge ${bgClass}`;
+    console.log("Status:", text);
 }
 
-// ---------------- WebSocket ----------------
-function openWebSocket() {
+// ---------------- WebSocket Setup ----------------
+function initWebSocket() {
     ws = new WebSocket(wsUrl);
-
-    ws.onopen = () => console.log("WebSocket connected");
+    
+    ws.onopen = () => {
+        updateStatus("Joining Room...", "bg-info");
+        // Tell others we are in the room, but might not be "ready" (camera) yet
+        ws.send(JSON.stringify({ kind: "ping" }));
+    };
 
     ws.onmessage = async (evt) => {
         const msg = JSON.parse(evt.data);
-        if (!msg.kind) return;
+        
+        switch(msg.kind) {
+            case "ping":
+                // Someone else joined. If we are ready, tell them.
+                if (isReady) ws.send(JSON.stringify({ kind: "ready" }));
+                break;
+            
+            case "ready":
+                console.log("Remote peer is ready");
+                remoteReady = true;
+                // If we are also ready, and we are the initiator (Doctor), send offer
+                if (isReady && isDoctor) {
+                    initiateCall();
+                }
+                break;
 
-        if (!pc) await ensurePC();
+            case "offer":
+                console.log("Received offer");
+                await handleOffer(msg.data);
+                break;
 
-        if (msg.kind === "offer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(msg.data));
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            ws.send(JSON.stringify({ kind: "answer", data: answer }));
-        } else if (msg.kind === "answer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(msg.data));
-        } else if (msg.kind === "candidate") {
-            try { await pc.addIceCandidate(msg.data); } 
-            catch(e){ console.warn("ICE candidate error:", e); }
+            case "answer":
+                console.log("Received answer");
+                await handleAnswer(msg.data);
+                break;
+
+            case "candidate":
+                handleRemoteCandidate(msg.data);
+                break;
+            
+            case "hangup":
+                remoteHangUp();
+                break;
         }
     };
 
-    ws.onclose = () => console.log("WebSocket closed");
+    ws.onclose = () => {
+        if (isReady) updateStatus("Network Disconnected", "bg-danger");
+    };
 }
 
-// ---------------- PeerConnection ----------------
+// ---------------- WebRTC Flow ----------------
+async function startCall() {
+    try {
+        updateStatus("Starting Camera...", "bg-info");
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        localVideo.srcObject = localStream;
+        
+        startBtn.classList.add("d-none");
+        hangBtn.classList.remove("d-none");
+        toggleMic.classList.remove("d-none");
+        toggleCam.classList.remove("d-none");
+
+        isReady = true;
+        
+        // Connect WS if not already
+        if (!ws) initWebSocket();
+        
+        // If already connected, tell everyone we are ready
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ kind: "ready" }));
+        }
+
+        updateStatus("Waiting for Peer...", "bg-warning text-dark");
+    } catch (e) {
+        console.error("Media error:", e);
+        updateStatus("Camera Error", "bg-danger");
+        alert("Please enable camera and microphone permissions.");
+    }
+}
+
 async function ensurePC() {
     if (pc) return;
+    console.log("Creating RTCPeerConnection");
     pc = new RTCPeerConnection(pcConfig);
 
-    if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
     pc.ontrack = (evt) => {
+        console.log("Remote track received");
         remoteVideo.srcObject = evt.streams[0];
+        updateStatus("Live", "bg-success");
     };
 
     pc.onicecandidate = (evt) => {
@@ -96,43 +263,104 @@ async function ensurePC() {
         }
     };
 
-    pc.onconnectionstatechange = () => console.log("PeerConnection state:", pc.connectionState);
+    pc.oniceconnectionstatechange = () => {
+        console.log("ICE State:", pc.iceConnectionState);
+        if (pc.iceConnectionState === "disconnected") updateStatus("Peer Left", "bg-secondary");
+        if (pc.iceConnectionState === "failed") updateStatus("Connection Failed", "bg-danger");
+    };
 }
 
-// ---------------- Start Call ----------------
-async function startCall(asOffer = true) {
-    try {
-        await openWebCam();
-        openWebSocket();
-        await ensurePC();
+async function initiateCall() {
+    await ensurePC();
+    updateStatus("Connecting...", "bg-info");
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({ kind: "offer", data: offer }));
+}
 
-        if (asOffer) {
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            ws.send(JSON.stringify({ kind: "offer", data: offer }));
+async function handleOffer(offer) {
+    await ensurePC();
+    await pc.setRemoteDescription(new RTCSessionDescription(offer));
+    
+    // Process queued candidates
+    while(candidateQueue.length > 0) {
+        const cand = candidateQueue.shift();
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+    }
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    ws.send(JSON.stringify({ kind: "answer", data: answer }));
+}
+
+async function handleAnswer(answer) {
+    if (pc) {
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        // Process queued candidates
+        while(candidateQueue.length > 0) {
+            const cand = candidateQueue.shift();
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
         }
-    } catch (e) {
-        console.error(e);
-        alert("Could not start call: " + e.message);
     }
 }
 
-// ---------------- Hang Up ----------------
-function hangUp() {
-    if (pc) pc.close();
-    if (localStream) localStream.getTracks().forEach(t => t.stop());
-    if (ws) ws.close();
-
-    pc = null;
-    localStream = null;
-    ws = null;
-
-    localVideo.srcObject = null;
-    remoteVideo.srcObject = null;
+function handleRemoteCandidate(candidate) {
+    if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+        pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(e => console.warn("Candidate error", e));
+    } else {
+        console.log("Queuing candidate");
+        candidateQueue.push(candidate);
+    }
 }
 
-// ---------------- Event Listeners ----------------
-startBtn.onclick = () => startCall(true);
-hangBtn.onclick = () => hangUp();
+function hangUp() {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ kind: "hangup" }));
+    }
+    stopEverything();
+}
+
+function remoteHangUp() {
+    updateStatus("Peer Ended Call", "bg-secondary");
+    stopEverything();
+}
+
+function stopEverything() {
+    isReady = false;
+    remoteReady = false;
+    if (pc) pc.close();
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    
+    pc = null;
+    localStream = null;
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+    candidateQueue = [];
+
+    startBtn.classList.remove("d-none");
+    hangBtn.classList.add("d-none");
+    toggleMic.classList.add("d-none");
+    toggleCam.classList.add("d-none");
+}
+
+startBtn.onclick = startCall;
+hangBtn.onclick = hangUp;
+
+toggleMic.onclick = () => {
+    const track = localStream.getAudioTracks()[0];
+    track.enabled = !track.enabled;
+    toggleMic.innerHTML = track.enabled ? '<i class="bi bi-mic-fill"></i>' : '<i class="bi bi-mic-mute-fill"></i>';
+    toggleMic.className = track.enabled ? "btn btn-outline-light btn-sm rounded-circle" : "btn btn-danger btn-sm rounded-circle";
+};
+
+toggleCam.onclick = () => {
+    const track = localStream.getVideoTracks()[0];
+    track.enabled = !track.enabled;
+    toggleCam.innerHTML = track.enabled ? '<i class="bi bi-camera-video-fill"></i>' : '<i class="bi bi-camera-video-off-fill"></i>';
+    toggleCam.className = track.enabled ? "btn btn-outline-light btn-sm rounded-circle" : "btn btn-danger btn-sm rounded-circle";
+};
+
+// Auto-init WebSocket on load to listen for incoming calls
+window.onload = initWebSocket;
 </script>
 {% endblock %}

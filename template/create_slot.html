@@ -1,34 +1,129 @@
 {% extends "base.html" %}
-{% block title %}Create Slot{% endblock %}
+{% block title %}Create Slot | LIVEDOC{% endblock %}
+
+{% block head %}
+<style>
+  .slot-card {
+    border: none;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255,255,255,0.4);
+  }
+  .nav-pills-custom .nav-link {
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+  }
+  .nav-pills-custom .nav-link.active {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+  }
+  .form-control {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(0,0,0,0.05);
+    background: rgba(255,255,255,0.9);
+    transition: all 0.3s ease;
+  }
+  .form-control:focus {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    border-color: var(--brand);
+  }
+  .input-group-text {
+    border-radius: 12px 0 0 12px;
+    background: #f8fafc;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="card p-3">
-  <h5>Create Slot</h5>
-  <form method="post" action="{% url 'index:create_slot' %}">
-    {% csrf_token %}
-    <div class="row g-2">
-      <div class="col-md-4">
-        <label class="form-label">Date</label>
-        <input name="date" type="date" class="form-control" required>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">Start time</label>
-        <input name="start_time" type="time" class="form-control" required>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">End time</label>
-        <input name="end_time" type="time" class="form-control" required>
-      </div>
-
-      <div class="col-md-3 mt-2">
-        <label class="form-label">Max bookings</label>
-        <input name="max_bookings" type="number" min="1" value="1" class="form-control">
-      </div>
-
-      <div class="col-12 mt-3">
-        <button class="btn btn-primary">Create Slot</button>
-      </div>
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-md-8">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Manage Availability</h2>
+      <p class="text-muted">Create slots for patients to book consultations.</p>
     </div>
-  </form>
+
+    <div class="card slot-card p-4">
+      <ul class="nav nav-pills nav-pills-custom mb-4 justify-content-center" id="pills-tab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="pills-single-tab" data-bs-toggle="pill" data-bs-target="#pills-single" type="button" role="tab" onclick="document.getElementById('modeInput').value='single'">Single Slot</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="pills-bulk-tab" data-bs-toggle="pill" data-bs-target="#pills-bulk" type="button" role="tab" onclick="document.getElementById('modeInput').value='bulk'">Bulk Creation</button>
+        </li>
+      </ul>
+
+      <form method="post" action="{% url 'index:create_slot' %}" id="slotForm">
+        {% csrf_token %}
+        <input type="hidden" name="mode" id="modeInput" value="single">
+        
+        <div class="mb-4">
+          <label class="form-label fw-bold small text-uppercase tracking-wider">Select Date</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+            <input name="date" type="date" class="form-control" required min="{{ today|date:'Y-m-d' }}">
+          </div>
+        </div>
+
+        <div class="tab-content" id="pills-tabContent">
+          <!-- Single Slot Tab -->
+          <div class="tab-pane fade show active" id="pills-single" role="tabpanel">
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label fw-bold small text-uppercase">Start Time</label>
+                <input name="start_time" type="time" class="form-control">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold small text-uppercase">End Time</label>
+                <input name="end_time" type="time" class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Slot Tab -->
+          <div class="tab-pane fade" id="pills-bulk" role="tabpanel">
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold small text-uppercase">Window Start</label>
+                <input name="bulk_start" type="time" class="form-control" value="09:00">
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold small text-uppercase">Window End</label>
+                <input name="bulk_end" type="time" class="form-control" value="17:00">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase">Slot Duration (Minutes)</label>
+              <select name="duration" class="form-select form-control">
+                <option value="15">15 Minutes</option>
+                <option value="30" selected>30 Minutes</option>
+                <option value="45">45 Minutes</option>
+                <option value="60">1 Hour</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="form-label fw-bold small text-uppercase">Max Bookings per Slot</label>
+          <input name="max_bookings" type="number" min="1" value="1" class="form-control">
+        </div>
+
+        <div class="mt-5">
+          <button type="submit" class="btn btn-primary btn-lg w-100 btn-pill shadow">
+            <i class="bi bi-plus-circle-fill me-2"></i> Confirm and Create
+          </button>
+          <a href="{% url 'index:doctor_dashboard' %}" class="btn btn-link w-100 mt-2 text-muted text-decoration-none">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}

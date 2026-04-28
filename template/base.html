@@ -453,121 +453,230 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-  <!-- Poppins Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Premium Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --brand:#0072ff;
-      --brand2:#00d4ff;
-      --text-dark:#11263c;
-      --bg-light:#eef8ff;
-      --gradient: linear-gradient(90deg, var(--brand), var(--brand2));
+      --brand: #0284c7;      /* Sky Blue */
+      --brand2: #0d9488;     /* Clinical Teal */
+      --brand3: #1e3a8a;     /* Deep Medical Navy */
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --gradient: linear-gradient(135deg, var(--brand3), var(--brand), var(--brand2));
     }
 
     body {
-      background: var(--bg-light);
-      font-family: 'Poppins', sans-serif;
+      /* Soft clinical background */
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe, #f8fafc);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-dark);
       overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* NAVBAR */
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    h1, h2, h3, h4, h5, h6, .fw-bold {
+      font-family: 'Outfit', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* ANIMATED LIGHT BLUE NAVBAR */
     .navbar {
-      background: var(--gradient) !important;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+      background: linear-gradient(45deg, #e0f2fe, #f0f9ff, #cffafe, #e0f2fe);
+      background-size: 200% 200%;
+      animation: gradientBG 8s ease infinite;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08);
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      transition: all 0.3s ease;
     }
+    
     .navbar .nav-link {
-      font-weight: 500;
-      color: #fff !important;
-      margin-left: 6px;
-      transition: 0.3s;
+      font-weight: 600;
+      color: #0f172a !important;
+      margin-left: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    
     .navbar .nav-link:hover {
-      opacity: 0.8;
+      background: rgba(2, 132, 199, 0.1);
+      color: var(--brand) !important;
       transform: translateY(-2px);
     }
 
+    /* ATTRACTIVE LIVEDOC BADGE */
     .clinic-badge {
-      background: white;
-      color: var(--brand);
-      border-radius: 18px;
-      padding: 8px 15px;
-      font-weight:700;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      background: linear-gradient(90deg, #0ea5e9, #2563eb, #0d9488, #0ea5e9);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineBadge 3s linear infinite;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      filter: drop-shadow(0px 2px 4px rgba(2, 132, 199, 0.3));
+      display: inline-block;
+    }
+    
+    @keyframes shineBadge {
+      to { background-position: 200% center; }
     }
 
-    /* HERO — Visible Text */
+    /* HERO SECTION */
     .banner-section {
       background: url("{% static 'banner.jpg' %}") center/cover no-repeat;
-      height: 380px;
-      display:flex;
-      align-items:center;
-      position:relative;
-      color:white;
-      text-align:center;
+      height: 480px;
+      display: flex;
+      align-items: center;
+      position: relative;
+      color: white;
+      text-align: center;
+      border-radius: 0 0 40px 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+      overflow: hidden;
     }
+    
     .banner-overlay {
-      position:absolute;
-      top:0; left:0;
-      width:100%; height:100%;
-      background: rgba(0,50,100,0.48);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.85), rgba(236, 72, 153, 0.85));
     }
+    
     .banner-text {
-      position:relative;
-      width:100%;
-      z-index:2;
-      text-shadow:0 2px 10px #000;
+      position: relative;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .banner-text h1 {
+      font-weight: 800;
+      font-size: 3.5rem;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 12px;
+      font-weight: 600;
     }
 
     .btn-pill {
-      border-radius: 30px;
-      padding: 10px 25px;
-      font-weight: 600;
+      border-radius: 50px;
+      padding: 12px 32px;
     }
+    
     .btn-primary {
       background: var(--gradient);
-      border:none;
-      box-shadow:0 3px 10px rgba(0,150,255,0.4);
+      border: none;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 25px rgba(236, 72, 153, 0.4);
+      transform: translateY(-3px) scale(1.02);
+      color: white;
+    }
+
+    /* GLASSMORPHISM CARDS */
+    .card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+    
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(79, 70, 229, 0.12);
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .card-header {
+      background: transparent;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
     }
 
     /* MAIN CONTENT AREA */
     main {
-      margin-top:-60px;
+      flex: 1;
+      margin-top: -40px;
+      z-index: 10;
+      position: relative;
+    }
+
+    .small-muted {
+      color: var(--text-muted);
+      font-size: 0.875rem;
     }
 
     /* FOOTER */
     footer {
-      background: var(--gradient);
-      color: white;
-      padding: 35px 0;
-      font-weight: 500;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(20px);
+      color: var(--text-dark);
+      padding: 40px 0;
       margin-top: 60px;
+      border-top: 1px solid rgba(255,255,255,0.5);
     }
+    
     .footer-icons i {
-      font-size: 22px;
-      margin: 0 8px;
-      padding: 8px;
-      background: rgba(255,255,255,0.15);
-      border-radius:50%;
-      transition:0.3s;
-      cursor:pointer;
+      font-size: 24px;
+      margin: 0 12px;
+      padding: 12px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      border-radius: 50%;
+      background-clip: text;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: inline-block;
     }
+    
     .footer-icons i:hover {
-      background:white;
-      color:var(--brand);
+      transform: translateY(-5px) scale(1.1);
+      filter: brightness(1.2);
     }
-    /* Footer Heading Style Add Here */
-.footer-heading {
-  text-align: center;
-  color: #ffffff; /* Normal Color */
-  font-size: 22px;
-  margin-top: 15px;
-  transition: 0.3s ease-in-out;
-  cursor: pointer;
-}
-.footer-heading:hover {
-  color: #000000; /* Hover pe White se Dark ya aap white bhi rakh sakte */
-}
+    
+    .footer-heading {
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 24px;
+      margin-top: 20px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 
   {% block head %}{% endblock %}
@@ -575,7 +684,7 @@
 <body>
 
 <!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg sticky-top navbar-dark">
+<nav class="navbar navbar-expand-lg sticky-top navbar-light">
   <div class="container">
 
     <!-- Brand -->
@@ -601,8 +710,8 @@
           {% endif %}
 
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle fw-bold text-white" data-bs-toggle="dropdown">
-              <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
+            <a class="nav-link dropdown-toggle fw-bold" data-bs-toggle="dropdown" style="cursor:pointer; color:#0f172a !important;">
+              <i class="bi bi-person-circle text-primary"></i> {{ user.first_name|default:user.username }}
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow">
               <li><a class="dropdown-item" href="{% url 'index:profile' %}"><i class="bi bi-person-lines-fill"></i> Profile</a></li>
@@ -620,27 +729,29 @@
 </nav>
 
 <!-- HERO -->
-<section class="banner-section">
-  <div class="banner-overlay"></div>
-  <div class="banner-text">
-    <h1 class="fw-bold display-5">Your Health, Our Priority</h1>
-    <p class="lead mb-3">Experience Smart Digital Healthcare with LIVEDOC</p>
-    <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill btn-lg">
-      Find Your Doctor
-    </a>
-  </div>
-</section>
+{% block hero %}
+{% endblock %}
 
 <!-- MAIN CONTENT -->
-<main class="container pb-5">
-  {% if messages %}
-    {% for m in messages %}
-      <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show mt-4">
-        {{ m }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
+<main class="container mt-5 pb-5">
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055; margin-top: 60px;">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="toast align-items-center text-white {% if m.tags == 'error' %}bg-danger{% elif m.tags == 'success' %}bg-success{% elif m.tags == 'warning' %}bg-warning text-dark{% else %}bg-primary{% endif %} border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+          <div class="d-flex">
+            <div class="toast-body fw-medium">
+              {% if m.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+              {% elif m.tags == 'danger' or m.tags == 'error' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+              {{ m }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
 
   {% block content %}{% endblock %}
 </main>
@@ -659,6 +770,14 @@
 
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+    var toastList = toastElList.map(function (toastEl) {
+      return new bootstrap.Toast(toastEl, {autohide: true, delay: 5000}).show();
+    });
+  });
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

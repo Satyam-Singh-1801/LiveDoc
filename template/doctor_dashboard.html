@@ -14,14 +14,17 @@
       {% for ap in pending %}
         <div class="border-bottom py-2">
           <div><strong>Patient:</strong> {{ ap.patient.get_full_name|default:ap.patient.username }}</div>
-          <div class="small-muted">{{ ap.slot.date }} • {{ ap.slot.start_time }} - {{ ap.slot.end_time }}</div>
+          <div class="small-muted">{{ ap.slot.date|date:"M d, Y" }} • {{ ap.slot.start_time|time:"h:i A" }} - {{ ap.slot.end_time|time:"h:i A" }}</div>
           <div class="mt-2">
             <a href="{% url 'index:approve_appointment' ap.id %}" class="btn btn-success btn-sm">Approve</a>
             <a href="{% url 'index:reject_appointment' ap.id %}" class="btn btn-danger btn-sm">Reject</a>
           </div>
         </div>
       {% empty %}
-        <div class="small-muted">No pending requests.</div>
+        <div class="text-center text-muted p-4" style="border: 1px dashed #ccc; border-radius: 8px;">
+          <i class="bi bi-inbox fs-2"></i>
+          <p class="mt-2 mb-0">No pending requests.</p>
+        </div>
       {% endfor %}
     </div>
   </div>
@@ -33,7 +36,7 @@
         <div class="border-bottom py-2 d-flex justify-content-between align-items-center">
           <div>
             <div><strong>{{ ap.patient.get_full_name|default:ap.patient.username }}</strong></div>
-            <div class="small-muted">{{ ap.slot.date }} • {{ ap.slot.start_time }}</div>
+            <div class="small-muted">{{ ap.slot.date|date:"M d, Y" }} • {{ ap.slot.start_time|time:"h:i A" }}</div>
           </div>
           <div>
             <a class="btn btn-success btn-sm" href="{% url 'index:go_to_call' ap.id %}">Start Call</a>
@@ -71,7 +74,10 @@
         </div>
 
       {% empty %}
-        <div class="small-muted">No approved appointments.</div>
+        <div class="text-center text-muted p-4" style="border: 1px dashed #ccc; border-radius: 8px;">
+          <i class="bi bi-clock-history fs-2"></i>
+          <p class="mt-2 mb-0">No approved appointments.</p>
+        </div>
       {% endfor %}
     </div>
   </div>

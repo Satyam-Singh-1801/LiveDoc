@@ -15,11 +15,6 @@ from .models import DoctorProfile, PatientProfile, Slot, Appointment, Prescripti
 
 #Home
 def index(request):
-    if request.user.is_authenticated:
-        if hasattr(request.user, "doctor_profile"):
-            return redirect("index:doctor_dashboard")
-        elif hasattr(request.user, "patient_profile"):
-            return redirect("index:patient_dashboard")
     return render(request, "index.html")
 
 
@@ -142,10 +137,14 @@ def patient_dashboard(request):
     if department:
         doctors = doctors.filter(department__icontains=department)
 
+    now_date = timezone.localdate()
+    now_time = timezone.localtime().time()
+    
     slots = Slot.objects.filter(
-        date__gte=timezone.localdate(),
         doctor__doctor_profile__in=doctors
-    ).select_related("doctor")
+    ).filter(
+        Q(date__gt=now_date) | Q(date=now_date, start_time__gte=now_time)
+    ).select_related("doctor").order_by("date", "start_time")
 
     my_apps = Appointment.objects.filter(
         patient=request.user
@@ -173,27 +172,107 @@ def create_slot(request):
         return HttpResponseForbidden("Only doctors allowed")
 
     if request.method == "POST":
-        date = request.POST.get("date")
-        start = request.POST.get("start_time")
-        end = request.POST.get("end_time")
-        maxb = request.POST.get("max_bookings", 1)
-
-        slot = Slot(
-            doctor=request.user,
-            date=date,
-            start_time=start,
-            end_time=end,
-            max_bookings=maxb,
-        )
-
+        mode = request.POST.get("mode", "single")
+        date_str = request.POST.get("date")
+        
+        from datetime import datetime, timedelta
+        
         try:
-            slot.full_clean()
-            slot.save()
-            messages.success(request, "Slot created successfully.")
-        except Exception as e:
-            messages.error(request, f"Error creating slot: {e}")
+            slot_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            messages.error(request, "Invalid date.")
+            return render(request, "create_slot.html")
 
-    return redirect("index:doctor_dashboard")
+        now = timezone.localtime()
+        if slot_date < now.date():
+            messages.error(request, "Cannot create slots in the past.")
+            return render(request, "create_slot.html")
+
+        if mode == "single":
+            start_str = request.POST.get("start_time")
+            end_str = request.POST.get("end_time")
+            maxb = int(request.POST.get("max_bookings", 1))
+
+            try:
+                start_time = datetime.strptime(start_str, "%H:%M").time()
+                end_time = datetime.strptime(end_str, "%H:%M").time()
+            except ValueError:
+                messages.error(request, "Invalid time format.")
+                return render(request, "create_slot.html")
+
+            if end_time <= start_time:
+                messages.error(request, "End time must be after start time.")
+                return render(request, "create_slot.html")
+
+            # Overlap check
+            exists = Slot.objects.filter(
+                doctor=request.user,
+                date=slot_date,
+                start_time__lt=end_time,
+                end_time__gt=start_time
+            ).exists()
+            if exists:
+                messages.error(request, "Slot overlaps with an existing one.")
+                return render(request, "create_slot.html")
+
+            Slot.objects.create(
+                doctor=request.user,
+                date=slot_date,
+                start_time=start_time,
+                end_time=end_time,
+                max_bookings=maxb
+            )
+            messages.success(request, "Slot created successfully.")
+
+        else:  # bulk mode
+            start_str = request.POST.get("bulk_start")
+            end_str = request.POST.get("bulk_end")
+            duration = int(request.POST.get("duration", 30))
+            maxb = int(request.POST.get("max_bookings", 1))
+
+            try:
+                current_dt = datetime.combine(slot_date, datetime.strptime(start_str, "%H:%M").time())
+                end_dt = datetime.combine(slot_date, datetime.strptime(end_str, "%H:%M").time())
+            except ValueError:
+                messages.error(request, "Invalid time format.")
+                return render(request, "create_slot.html")
+
+            if end_dt <= current_dt:
+                messages.error(request, "End time must be after start time.")
+                return render(request, "create_slot.html")
+
+            created_count = 0
+            while current_dt + timedelta(minutes=duration) <= end_dt:
+                next_dt = current_dt + timedelta(minutes=duration)
+                
+                # Overlap check for this sub-slot
+                exists = Slot.objects.filter(
+                    doctor=request.user,
+                    date=slot_date,
+                    start_time__lt=next_dt.time(),
+                    end_time__gt=current_dt.time()
+                ).exists()
+
+                if not exists:
+                    Slot.objects.create(
+                        doctor=request.user,
+                        date=slot_date,
+                        start_time=current_dt.time(),
+                        end_time=next_dt.time(),
+                        max_bookings=maxb
+                    )
+                    created_count += 1
+                
+                current_dt = next_dt
+            
+            if created_count > 0:
+                messages.success(request, f"Created {created_count} slots.")
+            else:
+                messages.warning(request, "No slots created (possibly due to overlaps).")
+
+        return redirect("index:doctor_dashboard")
+
+    return render(request, "create_slot.html")
 
 
 
@@ -324,25 +403,29 @@ def profile(request):
         patient = user.patient_profile
 
     if request.method == "POST":
-        user.first_name = request.POST.get("first_name")
-        user.last_name = request.POST.get("last_name")
-        user.email = request.POST.get("email")
+        user.first_name = request.POST.get("first_name", user.first_name or "")
+        user.last_name = request.POST.get("last_name", user.last_name or "")
+        user.email = request.POST.get("email", user.email or "")
         user.save()
 
         # Doctor fields
         if doctor:
-            doctor.specialization = request.POST.get("specialization")
-            doctor.department = request.POST.get("department")
-            doctor.qualifications = request.POST.get("qualifications")
-            doctor.clinic_address = request.POST.get("clinic_address")
-            doctor.fees = request.POST.get("fees")
+            doctor.specialization = request.POST.get("specialization", doctor.specialization or "")
+            doctor.department = request.POST.get("department", doctor.department or "General Physician")
+            doctor.qualifications = request.POST.get("qualifications", doctor.qualifications or "")
+            doctor.clinic_address = request.POST.get("clinic_address", doctor.clinic_address or "")
+            fees_val = request.POST.get("fees")
+            if fees_val is not None:
+                doctor.fees = float(fees_val) if str(fees_val).strip() else 0.0
             doctor.save()
 
         # Patient fields
         if patient:
-            patient.age = request.POST.get("age")
-            patient.blood_group = request.POST.get("blood_group")
-            patient.medical_history = request.POST.get("medical_history")
+            age_val = request.POST.get("age")
+            if age_val is not None:
+                patient.age = int(age_val) if str(age_val).strip() else None
+            patient.blood_group = request.POST.get("blood_group", patient.blood_group or "")
+            patient.medical_history = request.POST.get("medical_history", patient.medical_history or "")
             patient.save()
 
         messages.success(request, "Profile updated successfully.")
@@ -365,25 +448,29 @@ def profile_update(request):
 
     if request.method == "POST":
         # Common fields
-        user.first_name = request.POST.get("first_name")
-        user.last_name = request.POST.get("last_name")
-        user.email = request.POST.get("email")
+        user.first_name = request.POST.get("first_name", user.first_name or "")
+        user.last_name = request.POST.get("last_name", user.last_name or "")
+        user.email = request.POST.get("email", user.email or "")
         user.save()
 
         # Doctor update
         if doctor:
-            doctor.specialization = request.POST.get("specialization")
-            doctor.department = request.POST.get("department")
-            doctor.qualifications = request.POST.get("qualifications")
-            doctor.clinic_address = request.POST.get("clinic_address")
-            doctor.fees = request.POST.get("fees")
+            doctor.specialization = request.POST.get("specialization", doctor.specialization or "")
+            doctor.department = request.POST.get("department", doctor.department or "General Physician")
+            doctor.qualifications = request.POST.get("qualifications", doctor.qualifications or "")
+            doctor.clinic_address = request.POST.get("clinic_address", doctor.clinic_address or "")
+            fees_val = request.POST.get("fees")
+            if fees_val is not None:
+                doctor.fees = float(fees_val) if str(fees_val).strip() else 0.0
             doctor.save()
 
         # Patient update
         if patient:
-            patient.age = request.POST.get("age")
-            patient.blood_group = request.POST.get("blood_group")
-            patient.medical_history = request.POST.get("medical_history")
+            age_val = request.POST.get("age")
+            if age_val is not None:
+                patient.age = int(age_val) if str(age_val).strip() else None
+            patient.blood_group = request.POST.get("blood_group", patient.blood_group or "")
+            patient.medical_history = request.POST.get("medical_history", patient.medical_history or "")
             patient.save()
 
         messages.success(request, "Profile updated successfully.")
@@ -426,3 +513,19 @@ def search_doctors(request):
         "query": query,
         "department": department,
     })
+
+# ✅ Cancel Appointment (Patient)
+@login_required
+def cancel_appointment(request, appointment_id):
+    if not hasattr(request.user, "patient_profile"):
+        return HttpResponseForbidden("Only patients allowed")
+
+    ap = get_object_or_404(Appointment, id=appointment_id, patient=request.user)
+
+    if ap.status != "pending":
+        messages.error(request, "Only pending appointments can be cancelled.")
+        return redirect("index:patient_dashboard")
+
+    ap.delete()
+    messages.success(request, "Appointment cancelled successfully.")
+    return redirect("index:patient_dashboard")

@@ -1,27 +1,69 @@
 {% extends "base.html" %}
-{% block title %}Welcome - CareClinic{% endblock %}
+{% block title %}Welcome to LIVEDOC{% endblock %}
+
+{% load static %}
+
+{% block hero %}
+<section class="banner-section">
+  <div class="banner-overlay"></div>
+  <div class="banner-text">
+    <h1 class="fw-bold display-4 mb-3">Your Health, Our Priority</h1>
+    <p class="lead mb-4 fw-medium mx-auto" style="max-width: 600px; color:#f8fafc;">Experience Smart Digital Healthcare with LIVEDOC. Expert doctors, instant consultations, and digital prescriptions in one premium platform.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill btn-lg">
+        <i class="bi bi-search"></i> Find Your Doctor
+      </a>
+      {% if not user.is_authenticated %}
+      <a href="{% url 'index:register' %}" class="btn btn-light btn-pill btn-lg fw-bold" style="color: var(--brand);">
+        <i class="bi bi-person-plus"></i> Join Now
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
 
 {% block content %}
-<div class="row align-items-center">
-  <div class="col-md-6">
-    <div class="card p-4">
-      <h1 class="mb-3">Welcome to <span class="clinic-badge">CareClinic</span></h1>
-      <p class="small-muted">Book trusted doctors, have live video consultations, and get prescriptions — all in one place.</p>
-
-      <div class="mt-4">
-        {% if user.is_authenticated %}
-          <a class="btn btn-primary btn-pill me-2" href="{% url 'index:patient_dashboard' %}">Go to Dashboard</a>
-        {% else %}
-          <a class="btn btn-primary btn-pill me-2" href="{% url 'index:login' %}">Login</a>
-          <a class="btn btn-outline-primary btn-pill" href="{% url 'index:register' %}">Register</a>
-        {% endif %}
+<div class="row align-items-center mb-5 g-5">
+  <div class="col-md-6 order-2 order-md-1">
+    <div class="card p-4 p-md-5 border-0 text-center text-md-start">
+      <div class="mb-4">
+        <i class="bi bi-shield-check" style="font-size: 3rem; background: var(--gradient); -webkit-background-clip: text; color: transparent;"></i>
       </div>
+      
+      {% if user.is_authenticated %}
+        <h2 class="mb-3 fw-bold">Welcome back, <span class="text-primary">{{ user.first_name|default:user.username }}</span>!</h2>
+        <p class="text-muted mb-4">You are currently logged in as a <strong>{% if user.doctor_profile %}Doctor{% else %}Patient{% endif %}</strong>. You can manage your appointments and profile from your dashboard.</p>
+        
+        <div class="d-flex gap-2 justify-content-center justify-content-md-start">
+          {% if user.doctor_profile %}
+            <a class="btn btn-primary btn-pill shadow" href="{% url 'index:doctor_dashboard' %}"><i class="bi bi-grid-fill me-2"></i> Go to Doctor Dashboard</a>
+          {% elif user.patient_profile %}
+            <a class="btn btn-primary btn-pill shadow" href="{% url 'index:patient_dashboard' %}"><i class="bi bi-grid-fill me-2"></i> Go to Patient Dashboard</a>
+          {% endif %}
+          <a class="btn btn-outline-secondary btn-pill" href="{% url 'index:profile' %}"><i class="bi bi-person-circle"></i> Profile</a>
+        </div>
+      {% else %}
+        <h2 class="mb-3 fw-bold">Why choose <span class="clinic-badge ms-1" style="font-size: 1.5rem;">LIVEDOC</span> ?</h2>
+        <p class="small-muted fs-6 mb-4">We bridge the gap between world-class medical professionals and patients. Book trusted doctors, access live video consultations, and securely store your medical history all in one place.</p>
+        <a class="btn btn-outline-primary btn-pill px-4 shadow-sm" href="{% url 'index:login' %}">Sign In to Continue</a>
+      {% endif %}
     </div>
   </div>
 
-  <div class="col-md-6">
-    <img src="https://cdn3d.iconscout.com/3d/premium/thumb/clinic-3d-icon-png-download-4333090.png" class="img-fluid rounded" alt="clinic">
+  <div class="col-md-6 order-1 order-md-2 text-center">
+    <div class="p-4 bg-white rounded-circle shadow-lg d-inline-block" style="background: rgba(255,255,255,0.6); backdrop-filter: blur(10px);">
+      <img src="https://cdn3d.iconscout.com/3d/premium/thumb/clinic-3d-icon-png-download-4333090.png" class="img-fluid" style="max-width: 300px; animation: float 6s ease-in-out infinite;" alt="clinic">
+    </div>
   </div>
 </div>
-{% endblock %} -->
+
+<style>
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(3deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+</style>
+{% endblock %}
 

@@ -16,22 +16,60 @@
         <div class="d-flex justify-content-between">
           <div>
             <h6>Dr. {{ ap.slot.doctor.get_full_name|default:ap.slot.doctor.username }}</h6>
-            <div class="small-muted">Date: {{ ap.slot.date }} | {{ ap.slot.start_time }} - {{ ap.slot.end_time }}</div>
-            <div class="mt-2"><strong>Status:</strong> <span class="badge bg-info text-dark">{{ ap.status }}</span></div>
+            <div class="small-muted">Date: {{ ap.slot.date|date:"M d, Y" }} | {{ ap.slot.start_time|time:"h:i A" }} - {{ ap.slot.end_time|time:"h:i A" }}</div>
+            <div class="mt-2"><strong>Status:</strong> 
+              {% if ap.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+              {% elif ap.status == 'approved' %}<span class="badge bg-success">Approved</span>
+              {% elif ap.status == 'rejected' %}<span class="badge bg-danger">Rejected</span>
+              {% elif ap.status == 'completed' %}<span class="badge bg-secondary">Completed</span>
+              {% else %}<span class="badge bg-info text-dark">{{ ap.status|title }}</span>{% endif %}
+            </div>
           </div>
 
           <div class="text-end">
             {% if ap.status == 'approved' %}
               <a class="btn btn-success btn-sm mb-1" href="{% url 'index:go_to_call' ap.id %}">Join Video</a>
             {% endif %}
+            {% if ap.status == 'pending' %}
+              <a class="btn btn-outline-danger btn-sm mb-1" href="{% url 'index:cancel_appointment' ap.id %}">Cancel</a>
+            {% endif %}
             {% if ap.status == 'completed' and ap.prescription %}
-              <a class="btn btn-outline-secondary btn-sm" href="#">View Prescription</a>
+              <a class="btn btn-outline-secondary btn-sm" href="#" data-bs-toggle="modal" data-bs-target="#viewPrescModal{{ ap.id }}">View Prescription</a>
             {% endif %}
           </div>
         </div>
       </div>
+
+      <!-- View Prescription modal -->
+      {% if ap.status == 'completed' and ap.prescription %}
+      <div class="modal fade" id="viewPrescModal{{ ap.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Prescription Details</h5>
+              <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <h6>Medicines:</h6>
+              <p>{{ ap.prescription.medicines|linebreaks }}</p>
+              <hr>
+              <h6>Notes:</h6>
+              <p>{{ ap.prescription.notes|linebreaks }}</p>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
     {% empty %}
-      <div class="card p-3">No appointments yet. <a href="{% url 'index:search_doctor' %}">Find a doctor</a>.</div>
+      <div class="card p-5 text-center text-muted" style="border: 2px dashed #ccc; border-radius: 12px; background: transparent;">
+        <i class="bi bi-calendar-x fs-1 mb-2"></i>
+        <h5>No Appointments Yet</h5>
+        <p>You haven't booked any consultations.</p>
+        <a href="{% url 'index:search_doctor' %}" class="btn btn-outline-primary mt-2" style="border-radius: 50px;">Find a Doctor</a>
+      </div>
     {% endfor %}
   </div>
 
@@ -50,13 +88,14 @@
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div>
             <strong>Dr. {{ slot.doctor.get_full_name|default:slot.doctor.username }}</strong>
-            <div class="small-muted">{{ slot.date }} • {{ slot.start_time }} - {{ slot.end_time }}</div>
+            <div class="small-muted">{{ slot.date|date:"M d, Y" }} • {{ slot.start_time|time:"h:i A" }} - {{ slot.end_time|time:"h:i A" }}</div>
           </div>
-          <div>
+          <div class="text-end">
+            <div class="small fw-bold text-muted mb-1">{{ slot.current_bookings }} / {{ slot.max_bookings }} Filled</div>
             {% if slot.is_available %}
-              <a href="{% url 'index:book_slot' slot.id %}" class="btn btn-sm btn-success">Book</a>
+              <a href="{% url 'index:book_slot' slot.id %}" class="btn btn-sm btn-success w-100">Book</a>
             {% else %}
-              <button class="btn btn-sm btn-secondary" disabled>Full</button>
+              <button class="btn btn-sm btn-secondary w-100" disabled>Full</button>
             {% endif %}
           </div>
         </div>

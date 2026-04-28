@@ -20,11 +20,14 @@ class ConsultConsumer(AsyncWebsocketConsumer):
 
     async def receive(self, text_data):
         data = json.loads(text_data)
+        # Add sender_channel_name to exclude sender in signal_message
         await self.channel_layer.group_send(self.group_name, {
             "type": "signal.message",
-            "message": data
+            "message": data,
+            "sender_channel_name": self.channel_name
         })
 
     async def signal_message(self, event):
-        message = event["message"]
-        await self.send(text_data=json.dumps(message))
+        # Only send to other participants
+        if self.channel_name != event.get("sender_channel_name"):
+            await self.send(text_data=json.dumps(event["message"]))

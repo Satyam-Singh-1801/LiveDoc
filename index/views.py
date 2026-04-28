@@ -380,11 +380,15 @@ def save_prescription(request, appointment_id):
     if request.method == "POST":
         med = request.POST.get("medicines")
         notes = request.POST.get("notes")
+        p_file = request.FILES.get("prescription_file")
 
-        Prescription.objects.update_or_create(
+        presc, created = Prescription.objects.update_or_create(
             appointment=ap,
             defaults={"medicines": med, "notes": notes},
         )
+        if p_file:
+            presc.prescription_file = p_file
+            presc.save()
 
         ap.complete()
         messages.success(request, "Prescription saved. Appointment completed.")
@@ -485,6 +489,10 @@ from django.db.models import Q
 
 @login_required
 def search_doctors(request):
+    if hasattr(request.user, "doctor_profile"):
+        messages.warning(request, "Doctors cannot book appointments. Redirecting to your dashboard.")
+        return redirect("index:doctor_dashboard")
+
     query = request.GET.get("query", "")
     department = request.GET.get("department", "")
 

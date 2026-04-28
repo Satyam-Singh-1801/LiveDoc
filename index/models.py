@@ -153,6 +153,7 @@ class Prescription(models.Model):
     )
     medicines = models.TextField(blank=True)
     notes = models.TextField(blank=True)
+    prescription_file = models.FileField(upload_to="prescriptions/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

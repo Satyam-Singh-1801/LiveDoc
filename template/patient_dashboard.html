@@ -42,22 +42,27 @@
 
       <!-- View Prescription modal -->
       {% if ap.status == 'completed' and ap.prescription %}
-      <div class="modal fade" id="viewPrescModal{{ ap.id }}" tabindex="-1">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">Prescription Details</h5>
-              <button class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal fade" id="viewPrescModal{{ ap.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <div class="modal-header bg-light border-0" style="border-radius: 16px 16px 0 0;">
+              <h5 class="modal-title fw-bold" style="color: var(--brand3);"><i class="bi bi-prescription2 me-2 text-primary"></i>Prescription Details</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-              <h6>Medicines:</h6>
-              <p>{{ ap.prescription.medicines|linebreaks }}</p>
-              <hr>
-              <h6>Notes:</h6>
-              <p>{{ ap.prescription.notes|linebreaks }}</p>
+            <div class="modal-body p-4">
+              <h6 class="fw-bold text-dark"><i class="bi bi-capsule me-2 text-primary"></i>Medicines:</h6>
+              <div class="p-3 bg-light rounded-3 mb-3">{{ ap.prescription.medicines|linebreaks }}</div>
+              
+              <h6 class="fw-bold text-dark"><i class="bi bi-journal-medical me-2 text-primary"></i>Notes:</h6>
+              <div class="p-3 bg-light rounded-3 mb-3">{{ ap.prescription.notes|linebreaks }}</div>
+
+              {% if ap.prescription.prescription_file %}
+              <h6 class="fw-bold text-dark"><i class="bi bi-file-earmark-medical me-2 text-primary"></i>Attached File:</h6>
+              <a href="{{ ap.prescription.prescription_file.url }}" target="_blank" class="btn btn-outline-primary w-100 rounded-pill"><i class="bi bi-download me-2"></i>Download Prescription</a>
+              {% endif %}
             </div>
-            <div class="modal-footer">
-              <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <div class="modal-footer border-0 bg-light" style="border-radius: 0 0 16px 16px;">
+              <button type="button" class="btn btn-secondary rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Close</button>
             </div>
           </div>
         </div>

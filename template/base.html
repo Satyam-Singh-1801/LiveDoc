@@ -699,9 +699,11 @@
     <div class="collapse navbar-collapse" id="navMain">
       <ul class="navbar-nav ms-auto">
         {% if user.is_authenticated %}
+          {% if user.patient_profile %}
           <li class="nav-item">
             <a class="nav-link" href="{% url 'index:search_doctor' %}"><i class="bi bi-search"></i> Find Doctor</a>
           </li>
+          {% endif %}
 
           {% if user.doctor_profile %}
           <li class="nav-item"><a class="nav-link" href="{% url 'index:doctor_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>

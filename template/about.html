@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | LIVEDOC{% endblock %}
+
+{% block hero %}
+<section class="banner-section" style="height: 300px;">
+  <div class="banner-overlay" style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(13, 148, 136, 0.85));"></div>
+  <div class="banner-text">
+    <h1>About LIVEDOC</h1>
+    <p class="lead fw-medium mt-3">Committed to Excellence in Healthcare</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5 mt-4">
+  <div class="col-lg-6 mb-4 mb-lg-0">
+    <h2 class="fw-bold mb-4" style="color: var(--brand3);">Our Mission</h2>
+    <p class="text-muted" style="font-size: 1.1rem; line-height: 1.8;">
+      At LIVEDOC, we believe that access to quality healthcare is a fundamental right. Our platform bridges the gap between expert medical professionals and patients needing immediate, reliable care.
+    </p>
+    <p class="text-muted" style="font-size: 1.1rem; line-height: 1.8;">
+      We integrate advanced telemedicine technologies, seamless appointment scheduling, and secure digital prescriptions to ensure every patient journey is smooth and successful.
+    </p>
+    <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill mt-3">Meet Our Doctors <i class="bi bi-arrow-right ms-2"></i></a>
+  </div>
+  <div class="col-lg-6">
+    <!-- Carousel -->
+    <div id="aboutCarousel" class="carousel slide card border-0 shadow-lg" data-bs-ride="carousel" style="border-radius: 20px; overflow: hidden;">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#aboutCarousel" data-bs-slide-to="2"></button>
+      </div>
+      <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active" style="height: 350px; background: linear-gradient(45deg, #0284c7, #0d9488);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-4 text-center">
+            <i class="bi bi-hospital" style="font-size: 4.5rem; opacity: 0.9; margin-bottom: 15px;"></i>
+            <h3 class="fw-bold mt-2">Modern Facilities</h3>
+            <p style="font-size: 1.1rem; max-width: 80%;">State-of-the-art digital infrastructure for seamless remote consultations.</p>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-item" style="height: 350px; background: linear-gradient(45deg, #1e3a8a, #3b82f6);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-4 text-center">
+            <i class="bi bi-person-heart" style="font-size: 4.5rem; opacity: 0.9; margin-bottom: 15px;"></i>
+            <h3 class="fw-bold mt-2">Expert Doctors</h3>
+            <p style="font-size: 1.1rem; max-width: 80%;">A network of highly qualified and experienced medical professionals.</p>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-item" style="height: 350px; background: linear-gradient(45deg, #0d9488, #10b981);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-4 text-center">
+            <i class="bi bi-shield-check" style="font-size: 4.5rem; opacity: 0.9; margin-bottom: 15px;"></i>
+            <h3 class="fw-bold mt-2">Secure & Private</h3>
+            <p style="font-size: 1.1rem; max-width: 80%;">Your health data and consultations are encrypted and strictly confidential.</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#aboutCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#aboutCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="row text-center mt-5 mb-4">
+  <div class="col-12 mb-4">
+    <h3 class="fw-bold" style="color: var(--brand3);">Why Choose Us</h3>
+  </div>
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm" style="background: rgba(2, 132, 199, 0.03);">
+      <div class="d-flex justify-content-center align-items-center mx-auto rounded-circle mb-3" style="width: 70px; height: 70px; background: rgba(2, 132, 199, 0.1);">
+        <i class="bi bi-clock-history text-primary fs-2"></i>
+      </div>
+      <h4 class="fw-bold">24/7 Availability</h4>
+      <p class="text-muted">Access care anytime, anywhere with our flexible booking system.</p>
+    </div>
+  </div>
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm" style="background: rgba(13, 148, 136, 0.03);">
+      <div class="d-flex justify-content-center align-items-center mx-auto rounded-circle mb-3" style="width: 70px; height: 70px; background: rgba(13, 148, 136, 0.1);">
+        <i class="bi bi-file-earmark-medical text-success fs-2"></i>
+      </div>
+      <h4 class="fw-bold">Digital Prescriptions</h4>
+      <p class="text-muted">Receive and download secure digital prescriptions instantly.</p>
+    </div>
+  </div>
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm" style="background: rgba(30, 58, 138, 0.03);">
+      <div class="d-flex justify-content-center align-items-center mx-auto rounded-circle mb-3" style="width: 70px; height: 70px; background: rgba(30, 58, 138, 0.1);">
+        <i class="bi bi-camera-video text-info fs-2"></i>
+      </div>
+      <h4 class="fw-bold">Live Video Consults</h4>
+      <p class="text-muted">High-quality, secure video calls with your trusted doctors.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

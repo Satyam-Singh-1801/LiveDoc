@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Services | LIVEDOC{% endblock %}
+
+{% block hero %}
+<section class="banner-section" style="height: 300px;">
+  <div class="banner-overlay" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.85), rgba(79, 70, 229, 0.85));"></div>
+  <div class="banner-text">
+    <h1>Our Services</h1>
+    <p class="lead fw-medium mt-3">Comprehensive Healthcare Solutions</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Main Carousel for Services -->
+<div class="row justify-content-center mb-5 mt-4">
+  <div class="col-lg-10">
+    <div id="servicesCarousel" class="carousel slide shadow-lg rounded-4 overflow-hidden card border-0" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#servicesCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#servicesCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#servicesCarousel" data-bs-slide-to="2"></button>
+      </div>
+      <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active" style="height: 400px; background: linear-gradient(135deg, #1e3a8a, #0284c7);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-5 text-center">
+            <i class="bi bi-clipboard2-pulse" style="font-size: 5rem; margin-bottom: 20px; opacity: 0.9;"></i>
+            <h2 class="fw-bold">General Consultations</h2>
+            <p class="lead mt-2" style="max-width: 700px; font-size: 1.15rem;">Comprehensive online checkups for common illnesses, medical advice, and follow-ups with experienced general physicians.</p>
+          </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-item" style="height: 400px; background: linear-gradient(135deg, #0d9488, #059669);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-5 text-center">
+            <i class="bi bi-capsule" style="font-size: 5rem; margin-bottom: 20px; opacity: 0.9;"></i>
+            <h2 class="fw-bold">Specialist Care</h2>
+            <p class="lead mt-2" style="max-width: 700px; font-size: 1.15rem;">Direct access to specialists in cardiology, dermatology, pediatrics, and more for targeted treatments and ongoing care plans.</p>
+          </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-item" style="height: 400px; background: linear-gradient(135deg, #4f46e5, #9333ea);">
+          <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-5 text-center">
+            <i class="bi bi-heart-pulse-fill" style="font-size: 5rem; margin-bottom: 20px; opacity: 0.9;"></i>
+            <h2 class="fw-bold">Mental Health Support</h2>
+            <p class="lead mt-2" style="max-width: 700px; font-size: 1.15rem;">Confidential online therapy and counseling sessions with certified psychologists and psychiatrists from the comfort of your home.</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" style="width: 10%;" type="button" data-bs-target="#servicesCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" style="width: 10%;" type="button" data-bs-target="#servicesCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Services Grid -->
+<div class="row mb-5">
+  <div class="col-12 text-center mb-5">
+    <h3 class="fw-bold" style="color: var(--brand3);">What We Offer</h3>
+    <p class="text-muted">A full spectrum of virtual healthcare services designed around you.</p>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm d-flex flex-row align-items-center transition-all" style="background: rgba(255,255,255,0.9);">
+      <div class="me-4 rounded-circle bg-primary bg-opacity-10 d-flex justify-content-center align-items-center flex-shrink-0" style="width: 80px; height: 80px;">
+        <i class="bi bi-activity text-primary fs-1"></i>
+      </div>
+      <div>
+        <h4 class="fw-bold mb-2">Preventive Care</h4>
+        <p class="text-muted mb-0">Routine checkups, lifestyle counseling, and health screenings to keep you at your best.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm d-flex flex-row align-items-center transition-all" style="background: rgba(255,255,255,0.9);">
+      <div class="me-4 rounded-circle bg-success bg-opacity-10 d-flex justify-content-center align-items-center flex-shrink-0" style="width: 80px; height: 80px;">
+        <i class="bi bi-bandaid text-success fs-1"></i>
+      </div>
+      <div>
+        <h4 class="fw-bold mb-2">Urgent Consults</h4>
+        <p class="text-muted mb-0">Immediate access to doctors for non-life-threatening urgent medical issues.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm d-flex flex-row align-items-center transition-all" style="background: rgba(255,255,255,0.9);">
+      <div class="me-4 rounded-circle bg-info bg-opacity-10 d-flex justify-content-center align-items-center flex-shrink-0" style="width: 80px; height: 80px;">
+        <i class="bi bi-file-medical text-info fs-1"></i>
+      </div>
+      <div>
+        <h4 class="fw-bold mb-2">E-Prescriptions</h4>
+        <p class="text-muted mb-0">Legally valid digital prescriptions provided instantly after your consultation.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6 mb-4">
+    <div class="card h-100 p-4 border-0 shadow-sm d-flex flex-row align-items-center transition-all" style="background: rgba(255,255,255,0.9);">
+      <div class="me-4 rounded-circle bg-warning bg-opacity-10 d-flex justify-content-center align-items-center flex-shrink-0" style="width: 80px; height: 80px;">
+        <i class="bi bi-chat-heart text-warning fs-1"></i>
+      </div>
+      <div>
+        <h4 class="fw-bold mb-2">Follow-up Care</h4>
+        <p class="text-muted mb-0">Easy follow-up appointments to track your recovery and medication efficacy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mb-5">
+  <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill btn-lg px-5 shadow">Book a Service Now</a>
+</div>
+{% endblock %}

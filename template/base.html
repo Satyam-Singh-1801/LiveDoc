@@ -698,17 +698,26 @@
 
     <div class="collapse navbar-collapse" id="navMain">
       <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'index:index' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'index:about' %}">About</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'index:services' %}">Services</a>
+        </li>
         {% if user.is_authenticated %}
           {% if user.patient_profile %}
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'index:search_doctor' %}"><i class="bi bi-search"></i> Find Doctor</a>
+            <a class="nav-link" href="{% url 'index:search_doctor' %}">Find Doctor</a>
           </li>
           {% endif %}
 
           {% if user.doctor_profile %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'index:doctor_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:doctor_dashboard' %}">Dashboard</a></li>
           {% elif user.patient_profile %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'index:patient_dashboard' %}"><i class="bi bi-grid"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'index:patient_dashboard' %}">Dashboard</a></li>
           {% endif %}
 
           <li class="nav-item dropdown">
@@ -758,16 +767,75 @@
   {% block content %}{% endblock %}
 </main>
 
+<!-- MODALS -->
+{% block modals %}{% endblock %}
+
 <!-- FOOTER -->
+<style>
+  .hover-primary:hover { color: var(--brand) !important; padding-left: 5px; }
+</style>
 <footer>
-  <div class="footer-icons mb-2">
-    <i class="bi bi-facebook"></i>
-    <i class="bi bi-instagram"></i>
-    <i class="bi bi-twitter"></i>
-    <i class="bi bi-linkedin"></i>
+  <div class="container">
+    <div class="row align-items-center">
+      <!-- Left side: Brand, Heading, Socials -->
+      <div class="col-lg-5 mb-4 mb-lg-0 text-center text-lg-start">
+        <h2 class="footer-heading text-lg-start ms-0 mt-0" style="margin-top: 0;">Real-Time Care, Real-Time Trust.</h2>
+        <div class="footer-icons text-lg-start mt-3">
+          <i class="bi bi-facebook" style="margin-left: 0;"></i>
+          <i class="bi bi-instagram"></i>
+          <i class="bi bi-twitter"></i>
+          <i class="bi bi-linkedin"></i>
+        </div>
+      </div>
+      
+      <!-- Right side: Two columns -->
+      <div class="col-lg-6 offset-lg-1">
+        <div class="row text-start">
+          <!-- Column 1: Links -->
+          <div class="col-sm-6 mb-4 mb-sm-0">
+            <h5 class="fw-bold mb-3" style="color: var(--brand3);">Quick Links</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2"><a href="{% url 'index:index' %}" class="text-decoration-none text-muted hover-primary" style="transition: 0.3s;">Home</a></li>
+              <li class="mb-2"><a href="{% url 'index:about' %}" class="text-decoration-none text-muted hover-primary" style="transition: 0.3s;">About</a></li>
+              <li class="mb-2"><a href="{% url 'index:services' %}" class="text-decoration-none text-muted hover-primary" style="transition: 0.3s;">Services</a></li>
+              {% if user.is_authenticated %}
+                {% if user.doctor_profile %}
+                <li class="mb-2"><a href="{% url 'index:doctor_dashboard' %}" class="text-decoration-none text-muted hover-primary" style="transition: 0.3s;">Dashboard</a></li>
+                {% elif user.patient_profile %}
+                <li class="mb-2"><a href="{% url 'index:patient_dashboard' %}" class="text-decoration-none text-muted hover-primary" style="transition: 0.3s;">Dashboard</a></li>
+                {% endif %}
+              {% endif %}
+            </ul>
+          </div>
+          
+          <!-- Column 2: Contact -->
+          <div class="col-sm-6">
+            <h5 class="fw-bold mb-3" style="color: var(--brand3);">Contact Us</h5>
+            <ul class="list-unstyled text-muted">
+              <li class="mb-3 d-flex align-items-start">
+                <i class="bi bi-geo-alt-fill text-primary me-2 mt-1"></i> 
+                <span>Lucknow, India</span>
+              </li>
+              <li class="mb-3 d-flex align-items-center">
+                <i class="bi bi-envelope-fill text-success me-2"></i> 
+                <a href="mailto:support@livedoc.in" class="text-decoration-none text-muted">support@livedoc.in</a>
+              </li>
+              <li class="mb-3 d-flex align-items-center">
+                <i class="bi bi-telephone-fill text-info me-2"></i> 
+                <span>+91 2222222222</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-5 pt-4 border-top">
+      <div class="col-12 text-center">
+        <p class="small text-muted mb-0">© 2026 LiveDoc. All rights reserved.</p>
+      </div>
+    </div>
   </div>
-  <h1 class="footer-heading">Real-Time Care, Real-Time Trust.</h1>
-  <!-- © {{ now|date:"Y" }} LIVEDOC — Empowering Digital Healthcare -->
 </footer>
 
 <!-- JS -->

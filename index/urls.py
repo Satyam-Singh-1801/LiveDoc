@@ -27,7 +27,8 @@ urlpatterns = [
     path("appointment/reject/<uuid:appointment_id>/", views.reject_appointment, name="reject_appointment"),
     path("appointment/cancel/<uuid:appointment_id>/", views.cancel_appointment, name="cancel_appointment"),
 
-    # Video Call
+    # Video Call / Chat
+    path("chats/", views.chat_list, name="chat_list"),
     path("call/<uuid:appointment_id>/", views.go_to_call, name="go_to_call"),
     path("consult/<str:room_name>/", views.consult_room, name="consult_room"),
 

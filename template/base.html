@@ -719,6 +719,10 @@
           {% elif user.patient_profile %}
           <li class="nav-item"><a class="nav-link" href="{% url 'index:patient_dashboard' %}">Dashboard</a></li>
           {% endif %}
+          
+          <li class="nav-item">
+            <a class="nav-link text-primary" href="{% url 'index:chat_list' %}"><i class="bi bi-chat-dots-fill"></i> Chats</a>
+          </li>
 
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle fw-bold" data-bs-toggle="dropdown" style="cursor:pointer; color:#0f172a !important;">

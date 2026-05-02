@@ -345,6 +345,20 @@ def reject_appointment(request, appointment_id):
 
 
 @login_required
+def chat_list(request):
+    user = request.user
+    
+    # Fetch all approved or completed appointments for this user where they are either patient or doctor
+    appointments = Appointment.objects.filter(
+        Q(patient=user) | Q(doctor=user),
+        status__in=[Appointment.APPROVED, Appointment.COMPLETED]
+    ).select_related("patient", "doctor", "slot").order_by("-created_at")
+
+    return render(request, "chat_list.html", {
+        "appointments": appointments
+    })
+
+@login_required
 def go_to_call(request, appointment_id):
     ap = get_object_or_404(Appointment, id=appointment_id)
 
@@ -366,10 +380,14 @@ def consult_room(request, room_name):
     if request.user.id not in (ap.patient_id, ap.slot.doctor_id):
         return HttpResponseForbidden("Not allowed")
 
-    # Pass appointment to template
+    # Fetch existing chat messages
+    chat_messages = ap.chat_messages.select_related('sender').all()
+
+    # Pass appointment and messages to template
     return render(request, "consult.html", {
         "room_name": room_name,
-        "appointment": ap,   # <-- This is the fix
+        "appointment": ap,
+        "chat_messages": chat_messages,
     })
 
 

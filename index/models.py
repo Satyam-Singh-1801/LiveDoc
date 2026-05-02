@@ -158,3 +158,23 @@ class Prescription(models.Model):
 
     def __str__(self):
         return f"Prescription for {self.appointment.id}"
+
+
+# -------------------------
+# CHAT MESSAGE MODEL
+# -------------------------
+class ChatMessage(models.Model):
+    appointment = models.ForeignKey(
+        Appointment, on_delete=models.CASCADE, related_name="chat_messages"
+    )
+    sender = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="sent_messages"
+    )
+    message = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("timestamp",)
+
+    def __str__(self):
+        return f"{self.sender.username} - {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"

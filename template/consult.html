@@ -76,8 +76,9 @@
     <p class="text-muted small">Meeting ID: <span class="badge bg-light text-dark border">{{ room_name }}</span></p>
   </div>
 
-  <div class="row justify-content-center">
-    <div class="col-lg-10">
+  <div class="row">
+    <!-- Video Section -->
+    <div class="col-lg-8 mb-4">
       <div class="video-container">
         <div id="connStatus" class="status-badge bg-secondary text-white">Disconnected</div>
         
@@ -117,6 +118,33 @@
             <h6 class="mb-0 fw-bold">Dr. {{ appointment.slot.doctor.get_full_name|default:appointment.slot.doctor.username }}</h6>
             <span class="text-muted small">{{ appointment.slot.doctor.doctor_profile.specialization|default:"General Physician" }}</span>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="col-lg-4 mb-4">
+      <div class="card h-100 border-0 shadow-sm d-flex flex-column" style="min-height: 400px; max-height: 600px;">
+        <div class="card-header bg-white border-bottom py-3">
+          <h6 class="mb-0 fw-bold"><i class="bi bi-chat-dots-fill text-primary me-2"></i>Live Chat</h6>
+        </div>
+        <div class="card-body overflow-auto" id="chatBox" style="display: flex; flex-direction: column; gap: 10px;">
+          {% for msg in chat_messages %}
+            <div class="d-flex flex-column {% if msg.sender == user %}align-items-end{% else %}align-items-start{% endif %}">
+              <span class="small text-muted mb-1">{{ msg.sender.username }}</span>
+              <div class="p-2 rounded {% if msg.sender == user %}bg-primary text-white{% else %}bg-light text-dark{% endif %}" style="max-width: 85%;">
+                {{ msg.message }}
+              </div>
+            </div>
+          {% empty %}
+            <div id="noMessages" class="text-center text-muted my-auto small">No messages yet.</div>
+          {% endfor %}
+        </div>
+        <div class="card-footer bg-white border-top p-3">
+          <form id="chatForm" class="d-flex gap-2">
+            <input type="text" id="chatInput" class="form-control rounded-pill bg-light border-0" placeholder="Type a message..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary rounded-circle" style="width: 45px; height: 45px; flex-shrink: 0;"><i class="bi bi-send-fill"></i></button>
+          </form>
         </div>
       </div>
     </div>
@@ -205,6 +233,10 @@ function initWebSocket() {
             
             case "hangup":
                 remoteHangUp();
+                break;
+            
+            case "chat":
+                appendChatMessage(msg.sender_username, msg.text, msg.sender_username === "{{ user.username }}");
                 break;
         }
     };
@@ -360,7 +392,69 @@ toggleCam.onclick = () => {
     toggleCam.className = track.enabled ? "btn btn-outline-light btn-sm rounded-circle" : "btn btn-danger btn-sm rounded-circle";
 };
 
-// Auto-init WebSocket on load to listen for incoming calls
-window.onload = initWebSocket;
+// Auto-init WebSocket immediately
+initWebSocket();
+
+// ---------------- Chat Flow ----------------
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const chatBox = document.getElementById("chatBox");
+
+// Scroll to bottom initially
+if (chatBox) {
+    // Small delay to ensure rendering is complete before scrolling
+    setTimeout(() => {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }, 100);
+}
+
+function appendChatMessage(sender, text, isMe) {
+    if (chatBox) {
+        const noMessages = document.getElementById("noMessages");
+        if (noMessages) noMessages.remove();
+
+        const alignClass = isMe ? "align-items-end" : "align-items-start";
+        const bgClass = isMe ? "bg-primary text-white" : "bg-light text-dark";
+
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `d-flex flex-column ${alignClass}`;
+        msgDiv.innerHTML = `
+            <span class="small text-muted mb-1">${sender}</span>
+            <div class="p-2 rounded ${bgClass}" style="max-width: 85%; word-wrap: break-word;">
+                ${text}
+            </div>
+        `;
+        
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+}
+
+if (chatForm) {
+    chatForm.onsubmit = (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        
+        if (!text) return;
+
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+            alert("Live chat is currently disconnected. Please refresh the page or wait for the connection to establish.");
+            return;
+        }
+        
+        // Append locally for the sender
+        appendChatMessage("{{ user.username }}", text, true);
+
+        // Send to WebSocket
+        ws.send(JSON.stringify({
+            kind: "chat",
+            text: text,
+            sender_username: "{{ user.username }}"
+        }));
+        
+        chatInput.value = "";
+    };
+}
+
 </script>
 {% endblock %}

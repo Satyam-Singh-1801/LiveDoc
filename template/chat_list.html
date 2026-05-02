@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Chats - LIVEDOC{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold"><i class="bi bi-chat-dots text-primary me-2"></i>My Chats</h2>
+    <p class="text-muted">Access all your active and past consultation chats here.</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      {% if appointments %}
+        <div class="list-group shadow-sm" style="border-radius: 16px; overflow: hidden;">
+          {% for ap in appointments %}
+            <div class="list-group-item list-group-item-action p-4 border-0 border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(10px);">
+              <div class="d-flex align-items-center gap-3">
+                <div class="avatar-sm bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--brand), var(--brand3));">
+                  {% if user == ap.patient %}
+                    <i class="bi bi-person-badge fs-4"></i>
+                  {% else %}
+                    <i class="bi bi-person-pulse fs-4"></i>
+                  {% endif %}
+                </div>
+                <div>
+                  <h5 class="mb-1 fw-bold">
+                    {% if user == ap.patient %}
+                      Dr. {{ ap.doctor.get_full_name|default:ap.doctor.username }}
+                    {% else %}
+                      {{ ap.patient.get_full_name|default:ap.patient.username }}
+                    {% endif %}
+                  </h5>
+                  <p class="mb-0 text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i> {{ ap.slot.date }} at {{ ap.slot.start_time|time:"g:i A" }}
+                    <span class="badge ms-2 {% if ap.status == 'approved' %}bg-success{% else %}bg-secondary{% endif %}">
+                      {{ ap.status|title }}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <div>
+                <a href="{% url 'index:consult_room' room_name=ap.room_name %}" class="btn btn-primary btn-pill shadow-sm">
+                  <i class="bi bi-chat-text-fill me-2"></i> Open Chat
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card border-0 shadow-sm text-center py-5">
+          <div class="card-body">
+            <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem;"></i>
+            <h4 class="mt-3 fw-bold text-muted">No Chats Found</h4>
+            <p class="text-muted">You don't have any approved or completed appointments yet.</p>
+            {% if user.patient_profile %}
+              <a href="{% url 'index:search_doctor' %}" class="btn btn-primary btn-pill mt-2">Find a Doctor</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
